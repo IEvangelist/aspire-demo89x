@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var env = builder.AddAzureContainerAppEnvironment("env");
+
 // Register the custom infrastructure resolver for fixed Azure resource names
 builder.Services.Configure<AzureProvisioningOptions>(options =>
 {
@@ -12,14 +14,13 @@ builder.Services.Configure<AzureProvisioningOptions>(options =>
 
 var cache = builder.AddAzureRedis("cache");
 
-var apiService = builder.AddProject<Projects.HelloAspireApp_ApiService>("sv-api-service-dev");
+var apiService = builder.AddProject<Projects.HelloAspireApp_ApiService>("api-service");
 
-builder.AddProject<Projects.HelloAspireApp_Web>("sv-web-frontend-dev")
+builder.AddProject<Projects.HelloAspireApp_Web>("web-frontend")
     .WithExternalHttpEndpoints()
     .WithReference(cache)
     .WaitFor(cache)
     .WithReference(apiService)
     .WaitFor(apiService);
-
 
 builder.Build().Run();
